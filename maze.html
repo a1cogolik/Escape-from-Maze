@@ -1,0 +1,344 @@
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #efc3f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 390px;
+        height: 390px;
+        overflow: hidden;
+      }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canv"></canvas>
+
+    <script>
+       const MAZES = {
+        easy: [
+          [   // easy-1 (10×10)
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 1, 1, 1, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+            [1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 0, 1, 1, 0, 1, 0],
+            [0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+          ],
+          [   // easy-2 (10×10)
+            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0],
+            [1, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+            [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+            [0, 1, 1, 1, 0, 1, 1, 1, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            [1, 1, 0, 1, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 0, 1, 1, 0, 1, 0],
+            [0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+          ],
+          [   // easy-3 (10×10)
+            [0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+            [1, 0, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
+            [0, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+            [1, 1, 0, 1, 0, 1, 1, 1, 1, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+            [0, 1, 1, 1, 1, 1, 1, 0, 1, 0],
+          ],
+        ],
+        medium: [
+          [   // medium-1 (15×15)
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
+            [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0],
+            [0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0],
+            [0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0],
+            [0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+            [1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+            [1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0],
+            [1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            [0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0],
+            [0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0],
+            [0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0],
+            [0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0],
+          ],
+          [   // medium-2 (15×15)
+            [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0],
+            [1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+            [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
+            [0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1],
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1],
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+            [0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0],
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0],
+          ],
+          [   // medium-3 (15×15)
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0],
+            [1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+            [0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+            [0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0],
+            [0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+            [1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1],
+            [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+          ],
+        ],
+        hard: [
+          [   // hard-1 (20×20)
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0],
+            [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0],
+            [1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0],
+            [1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1],
+            [0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0],
+            [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0],
+            [0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1],
+            [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0],
+            [1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0],
+            [0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0],
+            [0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+          ],
+          [   // hard-2 (20×20)
+            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+            [0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+            [1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1],
+            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0],
+          ],
+          [   // hard-3 (20×20)
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+            [0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1],
+            [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            [0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0],
+            [0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1],
+            [0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+            [0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+          ],
+        ],
+      };
+
+      const params     = new URLSearchParams(window.location.search);
+      const difficulty = params.get('difficulty') || 'easy';
+      const mazeSet = MAZES[difficulty];
+      const randomIndex = Math.floor(Math.random() * mazeSet.length);
+      const blocks     = mazeSet[randomIndex];
+
+      const ground = document.getElementById('canv').getContext('2d');
+      ground.canvas.width  = 390;
+      ground.canvas.height = 390;
+
+      var player     = {};
+      var frame      = 0;
+      var gameActive = false;
+      var gameOver   = false;
+
+      window.addEventListener('message', function (e) {
+        if (e.data === 'activate') {
+          gameActive = true;
+          gameOver   = false;
+          resetProp();
+          drawGround();
+          drawPlayer();
+        } else if (e.data === 'deactivate') {
+          gameActive = false;
+        }
+      });
+
+      var mc = document.createElement('img');
+      mc.src = 'Images/player.png';
+      mc.addEventListener('load',  () => { resetProp(); drawGround(); drawPlayer(); });
+      mc.addEventListener('error', () => { resetProp(); drawGround(); drawFallbackPlayer(); });
+
+      document.body.addEventListener('keydown', function (e) {
+        if (!gameActive || gameOver) return;
+        if ([37, 38, 39, 40].includes(e.keyCode)) e.preventDefault();
+        setProp(e);
+      });
+
+      function setProp(e) {
+        switch (e.keyCode) {
+          case 39: player.x++; if (getCollision()) player.x--; break;
+          case 37: player.x--; if (getCollision()) player.x++; break;
+          case 38: player.y--; if (getCollision()) player.y++; break;
+          case 40: player.y++; if (getCollision()) player.y--; break;
+        }
+        drawGround();
+        drawPlayer();
+      }
+
+      function getCollision() {
+        if (player.x === player.finish.x && player.y === player.finish.y) {
+          if (!gameOver) {
+            gameOver   = true;
+            gameActive = false;
+            setTimeout(() => window.parent.postMessage('win', '*'), 200);
+          }
+          return false;
+        }
+        return (
+          player.x < 0 ||
+          player.x > blocks[0].length - 1 ||
+          player.y < 0 ||
+          player.y > blocks.length - 1 ||
+          blocks[player.y][player.x] === 1
+        );
+      }
+
+      function resetProp() {
+        player.x      = 0;
+        player.y      = 0;
+        player.width  = ground.canvas.width  / blocks[0].length;
+        player.height = ground.canvas.height / blocks.length;
+        player.finish = findFinish();
+      }
+
+      function findFinish() {
+        const candidates = [];
+        const rows = blocks.length, cols = blocks[0].length;
+        for (let i = 0; i < rows; i++) if (blocks[i][cols-1] === 0) candidates.push({x: cols-1, y: i});
+        for (let j = 0; j < cols; j++) if (blocks[rows-1][j] === 0) candidates.push({x: j, y: rows-1});
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function drawVisibilityMask() {
+        const cx = player.x * player.width  + player.width / 2;
+        const cy = player.y * player.height + player.height / 2;
+        let radius
+        if(difficulty === 'hard') {
+          radius = player.width * 4;
+        } else {
+          radius = player.width * 5;
+        }
+
+        const gradient = ground.createRadialGradient(cx, cy, radius * 0.5, cx, cy, radius);
+        gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');      // прозрачно в центре
+        gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.3)');  // лёгкое затемнение
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 1)');      // полностью чёрный снаружи
+
+        ground.fillStyle = gradient;
+        ground.fillRect(0, 0, ground.canvas.width, ground.canvas.height);
+      }
+
+      function drawGround() {
+        ground.fillStyle = '#efc3f5';
+        ground.fillRect(0, 0, ground.canvas.width, ground.canvas.height);
+        for (let i = 0; i < blocks.length; i++) {
+          for (let j = 0; j < blocks[0].length; j++) {
+            if (blocks[i][j] !== 0) {
+              ground.fillStyle = '#0f1020';
+              const x = j * player.width;
+              const y = i * player.height;
+              const w = Math.ceil(player.width) + 0.5;
+              const h = Math.ceil(player.height) + 0.5;
+              ground.fillRect(x, y, w, h);
+            }
+          }
+        }
+
+        ground.fillStyle = 'rgba(220, 50, 50, 0.5)';
+        ground.fillRect(player.finish.x * player.width, player.finish.y * player.height, player.width, player.height);
+
+        if((difficulty === 'hard') || (difficulty === 'medium')) {
+          drawVisibilityMask();
+        }
+      }
+
+      function drawPlayer() {
+        if (mc.complete && mc.naturalWidth !== 0) {
+          ground.drawImage(mc,
+            0, 250 * frame, 250, 250,
+            player.x * player.width, player.y * player.height,
+            player.width, player.height
+          );
+          frame = frame > 0 ? 0 : 1;
+        } else {
+          drawFallbackPlayer();
+        }
+      }
+
+      function drawFallbackPlayer() {
+        ground.fillStyle = '#ff69b4';
+        ground.fillRect(
+          player.x * player.width  + 2,
+          player.y * player.height + 2,
+          player.width  - 4,
+          player.height - 4
+        );
+      }
+
+      function clearPlayer() {
+        ground.fillStyle = '#efc3f5';
+        ground.fillRect(
+          player.x * player.width,
+          player.y * player.height,
+          player.width,
+          player.height
+        );
+      }
+    </script>
+  </body>
+</html>

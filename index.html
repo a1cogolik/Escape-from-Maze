@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MazeGame</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <video id="bg-video" autoplay muted loop playsinline>
+      <source src="Images/video.mp4" type="video/mp4">
+    </video>
+
+    <div id="timer-display"></div>
+
+    <div class="cube">
+
+      <!-- FRONT: главное меню -->
+      <div class="side front">
+        <div class="fronttitle">Escape from</div>
+        <div class="fronttitle">Labyrinth</div>
+        <button id="btn-start">START</button>
+      </div>
+
+      <!-- RIGHT: правила -->
+      <div class="side right">
+        <div class="righttitle">Rules</div>
+        <div class="righttext">Get out of the maze in a certain amount of time</div>
+        <div class="righttitle">Controls</div>
+        <div class="righttext">Use the arrows to move around</div>
+        <button id="btn-ok">OK</button>
+      </div>
+
+      <!-- BOTTOM: выбор сложности -->
+      <div class="side bottom">
+        <div class="bottomtitle">Choose the</div>
+        <div class="bottomtitle">difficulty</div>
+        <button id="btn-easy">Easy</button>
+        <button id="btn-medium">Medium</button>
+        <button id="btn-hard">Hard</button>
+        <button id="btn-back-bottom" class="btn-small">back</button>
+      </div>
+
+      <!-- BACK: игра -->
+      <div class="side back">
+        <iframe id="game-frame" src="" width="390" height="390" style="border: none;"></iframe>
+      </div>
+
+      <!-- LEFT: поражение -->
+      <div class="side left">
+        <div id="lose-screen" class="final-screen">
+          <video class="result-video" autoplay muted loop playsinline>
+            <source src="Images/lose_eyes.mp4" type="video/mp4">
+          </video>
+          <div class="lefttitle">Time</div>
+          <div class="lefttitle">is over!</div>
+          <button id="btn-retry-lose" style="font-size: smaller;">Try again?</button>
+        </div>
+        <div id="win-screen" class="final-screen">
+          <video class="result-video" autoplay muted loop playsinline>
+            <source src="Images/win_eyes.mp4" type="video/mp4">
+          </video>
+          <div class="lefttitle">You</div>
+          <div class="lefttitle">win!</div>
+          <button id="btn-retry-win" style="font-size: smaller;">Play again?</button>
+        </div>
+      </div>
+
+      <!-- TOP: пустая грань -->
+      <div class="side top"></div>
+
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
